@@ -6,6 +6,7 @@ import { AccountsTable, MatchesTable, TeamMembersTable, TeamRecordsView, TeamsTa
 import db from "../db/db.ts";
 import { authenticate, refreshJWT, type UserPayloadEnv } from "../middleware/auth.ts";
 import { createTeamValidator, promoteCoCaptainParamsValidator, respondToMatchValidator, scheduleMatchValidator, teamIdValidator, teamMatchIdValidator } from "../../../LLH_Shared/validators.ts";
+
 const app = new Hono<UserPayloadEnv>()
     .use(authenticate, refreshJWT)
     .get("/", async (ctx) => {

@@ -18,7 +18,7 @@ export default function StatsSection({ teams, mvp }: StatsSectionProps) {
         { label: "Wins", value: record.wins, icon: "emoji_events" },
         { label: "Losses", value: record.losses, icon: "sentiment_dissatisfied" },
         { label: "Draws", value: record.draws, icon: "handshake" },
-        { label: "MVP Awards", value: mvp ?? 0, icon: "military_tech" },
+        { label: "MVP Awards", value: mvp, icon: "military_tech" },
     ]
 
     return (
