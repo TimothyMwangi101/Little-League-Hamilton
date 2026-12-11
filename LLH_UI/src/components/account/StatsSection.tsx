@@ -1,10 +1,11 @@
 import type { Account } from "./AccountPage"
 
 type StatsSectionProps = {
-    teams: Account["teams"]
+    teams: Account["teams"],
+    mvp: Account["AccountsTable"]["mvp"]
 }
 
-export default function StatsSection({ teams }: StatsSectionProps) {
+export default function StatsSection({ teams, mvp }: StatsSectionProps) {
     const record = teams.reduce(
         (total, membership) => ({
             wins: total.wins + membership.wins,
@@ -17,6 +18,7 @@ export default function StatsSection({ teams }: StatsSectionProps) {
         { label: "Wins", value: record.wins, icon: "emoji_events" },
         { label: "Losses", value: record.losses, icon: "sentiment_dissatisfied" },
         { label: "Draws", value: record.draws, icon: "handshake" },
+        { label: "MVP Awards", value: mvp ?? 0, icon: "military_tech" },
     ]
 
     return (
@@ -27,7 +29,7 @@ export default function StatsSection({ teams }: StatsSectionProps) {
                 </h2>
                 <p className="mt-1 text-sm text-muted">Totals across the teams you belong to.</p>
             </div>
-            <div className="grid grid-cols-2 gap-4 lg:grid-cols-3">
+            <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
                 {stats.map(({ label, value, icon }) => (
                     <article className="border-2 border-text-main bg-surface p-4 shadow-hard sm:p-5" key={label}>
                         <div className="mb-5 flex items-center justify-between">

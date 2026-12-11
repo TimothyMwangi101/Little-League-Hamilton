@@ -9,6 +9,7 @@ CREATE TABLE `accounts` (
 	`userId` integer PRIMARY KEY,
 	`firstName` text DEFAULT NULL,
 	`lastName` text DEFAULT NULL,
+	`mvp` integer DEFAULT 0,
 	`region` text DEFAULT NULL,
 	`prefers` text DEFAULT '[]' NOT NULL,
 	`createdAt` text DEFAULT (CURRENT_DATE) NOT NULL,

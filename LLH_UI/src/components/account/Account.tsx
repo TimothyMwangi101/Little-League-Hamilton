@@ -32,7 +32,7 @@ export default function AccountView({
             )}
 
             <ProfileSection account={account} email={email} isSaving={isSaving} onSave={onSave} />
-            <StatsSection teams={teams} />
+            <StatsSection teams={teams} mvp={account.mvp} />
             <div className="grid gap-8 lg:grid-cols-2">
                 <SportsSection account={account} isSaving={isSaving} onSave={onSave} />
                 <TeamsSection
