@@ -69,6 +69,10 @@ export const leaderboardQueryValidator = z.strictObject({
   sortDirection: z.enum(sortDirections).default("desc"),
 });
 
+export const dashboardQueryValidator = z.strictObject({
+  page: z.coerce.number().int().positive().default(1),
+});
+
 export const coordinatesValidator = z.strictObject({
   lat: z.number().min(-90).max(90),
   lng: z.number().min(-180).max(180),
