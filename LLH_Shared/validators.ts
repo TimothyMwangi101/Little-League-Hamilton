@@ -1,5 +1,5 @@
 import z from "zod";
-import { invitePolicies, regions, sports, type Sport } from "./types.ts";
+import { invitePolicies, matchOutcomes, regions, sports, type Sport } from "./types.ts";
 
 export const leaderboardSortFields = [
   "teamName",
@@ -10,7 +10,6 @@ export const leaderboardSortFields = [
 ] as const;
 
 export const sortDirections = ["asc", "desc"] as const;
-export const matchOutcomes = ["Win", "Loss", "Draw"] as const;
 
 export const joinTeamValidator = z.object({
   id: z.coerce.number().int().positive(),

@@ -18,24 +18,10 @@ export const TeamRecordsView = sqliteView('team_records', {
 }).as(sql`
   SELECT
     t.id AS teamId,
-    COALESCE(SUM(r.win), 0)  AS wins,
-    COALESCE(SUM(r.loss), 0) AS losses,
-    COALESCE(SUM(r.draw), 0) AS draws
+    COALESCE(SUM(r.outcome = 'Win'), 0) AS wins,
+    COALESCE(SUM(r.outcome = 'Loss'), 0) AS losses,
+    COALESCE(SUM(r.outcome = 'Draw'), 0) AS draws
   FROM teams t
-  LEFT JOIN (
-    SELECT 
-      challengerId AS teamId,
-      challengerScore > opponentScore AS win,
-      challengerScore < opponentScore AS loss,
-      challengerScore = opponentScore AS draw
-    FROM matches WHERE status = 'Completed'
-    UNION ALL
-    SELECT 
-      opponentId,
-      opponentScore > challengerScore,
-      opponentScore < challengerScore,
-      opponentScore = challengerScore
-    FROM matches WHERE status = 'Completed'
-  ) r ON r.teamId = t.id
+  LEFT JOIN match_team_results r ON r.teamId = t.id
   GROUP BY t.id;`
 );

@@ -1,11 +1,28 @@
 import { sValidator } from "@hono/standard-validator";
 import { Hono } from "hono";
-import { and, eq, notExists, or, sql } from "drizzle-orm";
+import { and, eq, inArray, notExists, or, sql } from "drizzle-orm";
 import { StatusCodes } from "http-status-codes";
-import { AccountsTable, MatchesTable, TeamMembersTable, TeamRecordsView, TeamsTable, UsersTable } from "../db/schemas.ts";
+import {
+    AccountsTable,
+    MatchesTable,
+    MatchPlayersTable,
+    MatchTeamResultsTable,
+    TeamMembersTable,
+    TeamRecordsView,
+    TeamsTable,
+    UsersTable,
+} from "../db/schemas.ts";
 import db from "../db/db.ts";
 import { authenticate, refreshJWT, type UserPayloadEnv } from "../middleware/auth.ts";
-import { createTeamValidator, promoteCoCaptainParamsValidator, respondToMatchValidator, scheduleMatchValidator, teamIdValidator, teamMatchIdValidator } from "../../../LLH_Shared/validators.ts";
+import {
+    createTeamValidator,
+    matchResultSubmissionValidator,
+    promoteCoCaptainParamsValidator,
+    respondToMatchValidator,
+    scheduleMatchValidator,
+    teamIdValidator,
+    teamMatchIdValidator,
+} from "../../../LLH_Shared/validators.ts";
 
 const app = new Hono<UserPayloadEnv>()
     .use(authenticate, refreshJWT)
@@ -95,11 +112,52 @@ const app = new Hono<UserPayloadEnv>()
             ))
             .orderBy(MatchesTable.matchDate);
 
+        const matchIds = matches.map(({ match }) => match.id);
+        const matchPlayers = matchIds.length > 0
+            ? await db
+                .select({
+                    matchId: MatchPlayersTable.matchId,
+                    userId: MatchPlayersTable.userId,
+                    firstName: AccountsTable.firstName,
+                    lastName: AccountsTable.lastName,
+                })
+                .from(MatchPlayersTable)
+                .leftJoin(AccountsTable, eq(AccountsTable.userId, MatchPlayersTable.userId))
+                .where(and(
+                    inArray(MatchPlayersTable.matchId, matchIds),
+                    eq(MatchPlayersTable.teamId, teamId),
+                ))
+            : [];
+        const submittedResults = matchIds.length > 0
+            ? await db
+                .select({
+                    matchId: MatchTeamResultsTable.matchId,
+                    outcome: MatchTeamResultsTable.outcome,
+                    mvpUserId: MatchTeamResultsTable.mvpUserId,
+                })
+                .from(MatchTeamResultsTable)
+                .where(and(
+                    inArray(MatchTeamResultsTable.matchId, matchIds),
+                    eq(MatchTeamResultsTable.teamId, teamId),
+                ))
+            : [];
+        const playersByMatch = new Map<number, typeof matchPlayers>();
+        for (const player of matchPlayers) {
+            const players = playersByMatch.get(player.matchId) ?? [];
+            players.push(player);
+            playersByMatch.set(player.matchId, players);
+        }
+        const resultsByMatch = new Map(
+            submittedResults.map((result) => [result.matchId, result]),
+        );
+
         return ctx.json({
             data: matches.map(({ match, otherTeamName }) => ({
                 ...match,
                 otherTeamName,
                 isChallenger: match.challengerId === teamId,
+                mvpCandidates: playersByMatch.get(match.id) ?? [],
+                submittedResult: resultsByMatch.get(match.id) ?? null,
             })),
         }, StatusCodes.OK);
     })
@@ -220,6 +278,80 @@ const app = new Hono<UserPayloadEnv>()
 
         return ctx.json({ data: updatedMatch }, StatusCodes.OK);
     })
+    .post("/:teamId/matches/:matchId/result",
+        sValidator("param", teamMatchIdValidator, (result, ctx) => {
+            if (!result.success) {
+                console.error(result.error);
+                return ctx.json({ error: "Invalid match id" }, StatusCodes.BAD_REQUEST);
+            }
+        }),
+        sValidator("json", matchResultSubmissionValidator, (result, ctx) => {
+            if (!result.success) {
+                console.error(result.error);
+                return ctx.json({ error: "Invalid match result" }, StatusCodes.BAD_REQUEST);
+            }
+        }),
+        async (ctx) => {
+            const { id: userId } = ctx.get("jwtPayload");
+            const { teamId, matchId } = ctx.req.valid("param");
+            const { outcome, mvpUserId } = ctx.req.valid("json");
+            const [match] = await db
+                .select()
+                .from(MatchesTable)
+                .where(eq(MatchesTable.id, matchId));
+
+            if (!match)
+                return ctx.json({ error: "Match not found" }, StatusCodes.NOT_FOUND);
+
+            if (match.challengerId !== teamId && match.opponentId !== teamId)
+                return ctx.json({ error: "This match does not belong to the team" }, StatusCodes.FORBIDDEN);
+
+            const [membership] = await db
+                .select({ role: TeamMembersTable.role })
+                .from(TeamMembersTable)
+                .where(and(
+                    eq(TeamMembersTable.teamId, teamId),
+                    eq(TeamMembersTable.userId, userId),
+                ));
+
+            if (membership?.role !== "Captain" && membership?.role !== "CoCaptain")
+                return ctx.json({ error: "Only a captain or co-captain can record a match result" }, StatusCodes.FORBIDDEN);
+
+            if (match.status !== "Completed")
+                return ctx.json({ error: "Only completed matches can have a result recorded" }, StatusCodes.CONFLICT);
+
+            const [mvp] = await db
+                .select({ userId: MatchPlayersTable.userId })
+                .from(MatchPlayersTable)
+                .where(and(
+                    eq(MatchPlayersTable.matchId, matchId),
+                    eq(MatchPlayersTable.teamId, teamId),
+                    eq(MatchPlayersTable.userId, mvpUserId),
+                ));
+
+            if (!mvp)
+                return ctx.json({ error: "The MVP must be a player recorded for this team and match" }, StatusCodes.BAD_REQUEST);
+
+            const [submittedResult] = db.transaction((transaction) =>
+                transaction
+                    .insert(MatchTeamResultsTable)
+                    .values({
+                        matchId,
+                        teamId,
+                        outcome,
+                        mvpUserId,
+                        submittedBy: userId,
+                    })
+                    .onConflictDoNothing()
+                    .returning()
+                    .all(),
+            );
+
+            if (!submittedResult)
+                return ctx.json({ error: "This team already submitted a result for this match" }, StatusCodes.CONFLICT);
+
+            return ctx.json({ data: submittedResult }, StatusCodes.CREATED);
+        })
     .post("/create", sValidator("json", createTeamValidator, (result, ctx) => {
         if (!result.success) {
             console.error(result.error);

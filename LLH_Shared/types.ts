@@ -14,6 +14,7 @@ import type {
 export const regions = ["Hamilton Mountain", "Lower Hamilton"] as const
 export const sports = ["Basketball", "Baseball", "Football", "Soccer", "Bocce", "Tennis"] as const
 export const matchStatus = ["Accepted", "Rejected", "Pending", "Completed", "Cancelled"] as const
+export const matchOutcomes = ["Win", "Loss", "Draw"] as const
 export const invitePolicies = ["Open", "InviteOnly"] as const
 export const roles = ["Member", "CoCaptain", "Captain"] as const;
 
@@ -27,6 +28,7 @@ export type Region = (typeof regions)[number]
 export type Sport = (typeof sports)[number]
 export type InvitePolicy = (typeof invitePolicies)[number]
 export type MatchStatus = (typeof matchStatus)[number]
+export type MatchOutcome = (typeof matchOutcomes)[number]
 export type Team = typeof TeamsTable.$inferSelect;
 export type Match = typeof MatchesTable.$inferSelect;
 export type Account = typeof AccountsTable.$inferSelect;
