@@ -1,6 +1,17 @@
 import z from "zod";
 import { invitePolicies, regions, sports, type Sport } from "./types.ts";
 
+export const leaderboardSortFields = [
+  "teamName",
+  "wins",
+  "losses",
+  "goals",
+  "matches",
+] as const;
+
+export const sortDirections = ["asc", "desc"] as const;
+export const matchOutcomes = ["Win", "Loss", "Draw"] as const;
+
 export const joinTeamValidator = z.object({
   id: z.coerce.number().int().positive(),
 });
@@ -48,6 +59,29 @@ export const teamSearchValidator = z.object({
   invitePolicies: z.string().optional()
     .transform((value) => value ? value.split(",") : [])
     .pipe(z.array(z.enum(invitePolicies))),
+});
+
+export const leaderboardQueryValidator = z.strictObject({
+  search: z.string().trim().max(50).optional(),
+  page: z.coerce.number().int().positive().default(1),
+  pageSize: z.coerce.number().int().positive().max(100).default(6),
+  sortBy: z.enum(leaderboardSortFields).default("goals"),
+  sortDirection: z.enum(sortDirections).default("desc"),
+});
+
+export const coordinatesValidator = z.strictObject({
+  lat: z.number().min(-90).max(90),
+  lng: z.number().min(-180).max(180),
+});
+
+export const directionsRequestValidator = z.strictObject({
+  origin: coordinatesValidator,
+  destination: coordinatesValidator,
+});
+
+export const matchResultSubmissionValidator = z.strictObject({
+  outcome: z.enum(matchOutcomes),
+  mvpUserId: z.coerce.number().int().positive(),
 });
 
 export const createMatchValidator = z.object({
