@@ -198,7 +198,7 @@ export default function TeamPage() {
   }
 
   return (
-    <main className="mx-auto flex min-h-0 w-full max-w-[1600px] flex-1 flex-col overflow-y-auto bg-off-white p-4 sm:p-8">
+    <main className="mx-auto flex min-h-0 w-full max-w-[1600px] flex-1 flex-col overflow-y-auto bg-off-white p-4 sm:p-8" id="main-content">
       <div className="mx-auto flex w-full max-w-7xl flex-col gap-8">
         <header className="flex flex-col gap-2 border-b-2 border-text-main pb-5 sm:flex-row sm:items-end sm:justify-between">
           <div>

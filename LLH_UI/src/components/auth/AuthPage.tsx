@@ -6,7 +6,7 @@ export default function AuthPage() {
 
   return (
     <>
-      <main className="grid grid-cols-2 h-dvh">
+      <main className="grid grid-cols-2 h-dvh" id="main-content">
         <section className="flex items-center justify-center bg-auth-green lg:p-24">
           <div className="text-center lg:text-left">
             <h2 className="font-heading font-semibold leading-tight text-surface drop-shadow-hard md:text-[64px]">

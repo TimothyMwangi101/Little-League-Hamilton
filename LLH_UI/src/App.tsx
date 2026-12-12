@@ -192,7 +192,7 @@ function App() {
   );
 
   return (
-    <main className="mx-auto w-full max-w-[1600px] flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8">
+    <main className="mx-auto w-full max-w-[1600px] flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8" id="main-content">
       <h1 className="sr-only">Hamilton Little League dashboard</h1>
 
       <div className="grid gap-8 lg:grid-cols-[minmax(320px,500px)_minmax(0,1fr)]">

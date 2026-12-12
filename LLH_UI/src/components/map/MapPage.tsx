@@ -298,7 +298,7 @@ export default function MapPage() {
 
     return (
         <APIProvider apiKey={apiKey}>
-            <main className="mx-auto flex min-h-0 w-full flex-1 flex-col overflow-y-auto bg-off-white md:flex-row md:overflow-hidden">
+            <main className="mx-auto flex min-h-0 w-full flex-1 flex-col overflow-y-auto bg-off-white md:flex-row md:overflow-hidden" id="main-content">
                 <aside
                     aria-label="Selected location details"
                     className="z-10 flex w-full shrink-0 flex-col border-b-2 border-text-main md:w-[320px] md:border-r-2 lg:w-100">

@@ -24,7 +24,7 @@ export default function AccountView({
     onTeamCreated,
 }: AccountViewProps) {
     return (
-        <main className="mx-auto w-full max-w-[1600px] p-4 sm:p-8">
+        <main className="mx-auto w-full max-w-[1600px] p-4 sm:p-8" id="main-content">
             {saveError && (
                 <p role="alert" className="mb-5 border-2 border-accent bg-surface p-3 font-bold text-accent">
                     {saveError}
