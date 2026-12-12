@@ -84,7 +84,7 @@ export default function CreateTeam({ onClose, onTeamCreated }: TeamFormProps) {
                     <span aria-hidden="true" className="material-symbols-outlined">close</span>
                 </button>
             </header>
-            <main className="px-4 py-6 sm:px-8">
+            <main className="px-4 py-6 sm:px-8" id="main-content">
                 {createTeamError && (
                     <p className="mb-6 border-2 border-accent bg-surface p-4 font-bold text-accent" role="alert">
                         {createTeamError}

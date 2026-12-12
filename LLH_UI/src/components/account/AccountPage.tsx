@@ -90,7 +90,7 @@ export default function AccountPage() {
 
   if (error) {
     return (
-      <main className="mx-auto w-full max-w-[1600px] p-4 sm:p-8">
+      <main className="mx-auto w-full max-w-[1600px] p-4 sm:p-8" id="main-content">
         <p role="alert" className="font-bold text-accent">{error}</p>
       </main>
     )
@@ -98,7 +98,7 @@ export default function AccountPage() {
 
   if (!account) {
     return (
-      <main aria-busy="true" className="mx-auto w-full max-w-[1600px] p-4 sm:p-8">
+      <main aria-busy="true" className="mx-auto w-full max-w-[1600px] p-4 sm:p-8" id="main-content">
         <p role="status" className="text-muted">Loading your account...</p>
       </main>
     )

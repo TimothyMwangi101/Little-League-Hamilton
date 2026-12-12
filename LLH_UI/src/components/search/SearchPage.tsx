@@ -261,7 +261,7 @@ export default function SearchPage() {
         {renderFilters()}
       </aside>
 
-      <main className="flex min-w-0 flex-1 flex-col overflow-y-auto bg-surface p-4 sm:p-6">
+      <main className="flex min-w-0 flex-1 flex-col overflow-y-auto bg-surface p-4 sm:p-6" id="main-content">
         <div className="mb-4 md:hidden">
           <button
             aria-expanded={showMobileFilters}

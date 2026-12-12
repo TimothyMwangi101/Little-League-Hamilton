@@ -5,6 +5,7 @@ import { hasRole } from '@shared/types'
 import { useNavigate } from 'react-router'
 import client from '../../client'
 import ScheduleMatchDialog from './ScheduleMatch'
+import RecordMatchResult from './RecordMatchResult'
 import TeamSettings from './TeamSettings'
 
 type Account = InferResponseType<typeof client.account.$get, StatusCodes.OK>['data']
@@ -43,6 +44,7 @@ export default function TeamPage() {
   const [isLoadingMembers, setIsLoadingMembers] = useState(false)
   const [membersError, setMembersError] = useState('')
   const [respondingMatchId, setRespondingMatchId] = useState<number | null>(null)
+  const [recordResultMatch, setRecordResultMatch] = useState<TeamMatch | null>(null)
 
   useEffect(() => {
     let isCurrent = true
@@ -196,7 +198,7 @@ export default function TeamPage() {
   }
 
   return (
-    <main className="mx-auto flex min-h-0 w-full max-w-[1600px] flex-1 flex-col overflow-y-auto bg-off-white p-4 sm:p-8">
+    <main className="mx-auto flex min-h-0 w-full max-w-[1600px] flex-1 flex-col overflow-y-auto bg-off-white p-4 sm:p-8" id="main-content">
       <div className="mx-auto flex w-full max-w-7xl flex-col gap-8">
         <header className="flex flex-col gap-2 border-b-2 border-text-main pb-5 sm:flex-row sm:items-end sm:justify-between">
           <div>
@@ -408,6 +410,9 @@ export default function TeamPage() {
                         const canRespond = !match.isChallenger &&
                           match.status === 'Pending' &&
                           canManageTeam
+                        const canRecordResult = match.status === 'Completed' &&
+                          canManageTeam &&
+                          match.submittedResult === null
                         return (
                           <li className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between sm:px-6" key={match.id}>
                             <div>
@@ -441,12 +446,36 @@ export default function TeamPage() {
                                 </button>
                               </div>
                             )}
+                            {match.status === 'Completed' && canManageTeam && (
+                              <button
+                                className="border-2 border-text-main bg-white px-4 py-2 text-sm font-bold uppercase tracking-wide hover:bg-off-white disabled:cursor-not-allowed disabled:opacity-60"
+                                disabled={!canRecordResult}
+                                onClick={() => setRecordResultMatch(match)}
+                                type="button"
+                              >
+                                {canRecordResult ? 'Record Match Result' : 'Result Recorded'}
+                              </button>
+                            )}
                           </li>
                         )
                       })}
                     </ul>
                   )}
                 </section>
+
+                {recordResultMatch && selectedTeam && (
+                  <RecordMatchResult
+                    matchId={recordResultMatch.id}
+                    mvpCandidates={recordResultMatch.mvpCandidates}
+                    onClose={() => setRecordResultMatch(null)}
+                    onSubmitted={(notice) => {
+                      setActionNotice(notice)
+                      setRecordResultMatch(null)
+                      setReloadCount((count) => count + 1)
+                    }}
+                    teamId={selectedTeam.team.id}
+                  />
+                )}
 
                 <section aria-labelledby="roster-heading" className="border-2 border-text-main bg-white shadow-hard">
                   <div className="flex flex-wrap items-center justify-between gap-3 border-b-2 border-text-main p-4 sm:px-6">
