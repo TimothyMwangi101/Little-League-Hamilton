@@ -387,7 +387,6 @@ function App() {
                           scope="col"
                         >
                           <span className="inline-flex items-center gap-2">
-                            W/L
                             {(["wins", "losses"] as const).map((field) => (
                               <button
                                 aria-label={sortLabel(field)}

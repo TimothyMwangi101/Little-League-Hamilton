@@ -4,6 +4,10 @@ import db from "./db_test.ts";
 import authApp from "../src/routes/auth.ts";
 import accountApp from "../src/routes/accounts.ts";
 
+vi.mock("../src/db/db.ts", async () => ({
+  default: (await import("./db_test.ts")).default,
+}));
+
 beforeAll(async () => {
   vi.stubEnv("AUTH_SECRET", "test-auth-secret-that-is-long-enough");
   vi.stubEnv("SERVER_URL", "http://localhost");

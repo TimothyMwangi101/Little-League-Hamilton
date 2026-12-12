@@ -12,4 +12,14 @@ migrate(db, {
   migrationsFolder: "./src/db/migrations",
 });
 
+const accountColumns = db.$client
+  .prepare("PRAGMA table_info(accounts)")
+  .all() as Array<{ name: string }>;
+
+if (!accountColumns.some(({ name }) => name === "mvp")) {
+  db.$client.exec(
+    "ALTER TABLE accounts ADD COLUMN mvp INTEGER NOT NULL DEFAULT 0",
+  );
+}
+
 export default db;
