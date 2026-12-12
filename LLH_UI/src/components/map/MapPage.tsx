@@ -330,7 +330,7 @@ export default function MapPage() {
                             )}
                         </section>
 
-                        <button
+                        {/* <button
                             className="mt-auto flex w-full items-center justify-center gap-2 border-2 border-text-main bg-primary px-6 py-4 text-lg font-bold uppercase tracking-wider text-white shadow-hard transition-all hover:-translate-y-0.5 hover:shadow-hard active:translate-y-1 active:shadow-none disabled:cursor-not-allowed disabled:opacity-60"
                             disabled={isGettingDirections}
                             onClick={() => void getDirections()}
@@ -339,7 +339,7 @@ export default function MapPage() {
                                 directions
                             </span>
                             {isGettingDirections ? "Getting Directions..." : "Get Directions"}
-                        </button>
+                        </button> */}
 
                         <div aria-live="polite" className="mt-4">
                             {directionsError && (
