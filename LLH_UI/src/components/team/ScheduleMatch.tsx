@@ -27,7 +27,7 @@ export default function ScheduleMatch({
     setError,
   } = useForm<ScheduleMatchValues>({
     resolver: zodResolver(scheduleMatchValidator),
-    defaultValues: { opponentTeamName: '', matchDate: '' },
+    defaultValues: { opponentTeamName: '', location: '', matchDate: '' },
   })
 
   useEffect(() => {
@@ -116,6 +116,24 @@ export default function ScheduleMatch({
           {errors.opponentTeamName && (
             <span className="font-bold text-accent" id="opponent-team-name-error" role="alert">
               {errors.opponentTeamName.message}
+            </span>
+          )}
+        </label>
+
+        <label className="flex flex-col gap-2 font-bold" htmlFor="match-location">
+          Location
+          <input
+            aria-describedby={errors.location ? 'match-location-error' : undefined}
+            aria-invalid={Boolean(errors.location)}
+            autoComplete="off"
+            className="w-full border-2 border-text-main bg-white p-3 font-normal focus:outline-none focus:shadow-hard"
+            id="match-location"
+            type="text"
+            {...register('location')}
+          />
+          {errors.location && (
+            <span className="font-bold text-accent" id="match-location-error" role="alert">
+              {errors.location.message}
             </span>
           )}
         </label>

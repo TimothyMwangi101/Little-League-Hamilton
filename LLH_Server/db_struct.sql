@@ -31,6 +31,7 @@ CREATE TABLE `matches` (
 	`sport` text NOT NULL,
 	`status` text NOT NULL,
 	`matchDate` text NOT NULL,
+	`location` text,
 	`createdAt` text DEFAULT (CURRENT_DATE) NOT NULL,
 	`challengerScore` integer,
 	`opponentScore` integer,

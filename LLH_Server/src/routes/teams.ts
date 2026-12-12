@@ -116,7 +116,7 @@ const app = new Hono<UserPayloadEnv>()
     }), async (ctx) => {
         const { id: userId } = ctx.get("jwtPayload");
         const { teamId } = ctx.req.valid("param");
-        const { opponentTeamName, matchDate } = ctx.req.valid("json");
+        const { opponentTeamName, location, matchDate } = ctx.req.valid("json");
         const [challenger] = await db
             .select({ id: TeamsTable.id, name: TeamsTable.name, sport: TeamsTable.sport })
             .from(TeamsTable)
@@ -158,6 +158,7 @@ const app = new Hono<UserPayloadEnv>()
                 sport: challenger.sport,
                 status: "Pending",
                 matchDate,
+                location,
             })
             .returning();
 

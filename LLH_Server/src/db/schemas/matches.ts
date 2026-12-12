@@ -10,6 +10,7 @@ export const MatchesTable = sqliteTable("matches", {
   sport: text().$type<Sport>().notNull(),
   status: text().$type<MatchStatus>().notNull(),
   matchDate: text().notNull(),
+  location: text(),
   createdAt: text().default(sql`(CURRENT_DATE)`).notNull(),
   challengerScore: integer(),
   opponentScore: integer(),

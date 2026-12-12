@@ -232,7 +232,7 @@ async function getDashboard(
       status: match.status,
       challengerScore: match.challengerScore,
       opponentScore: match.opponentScore,
-      location: null,
+      location: match.location,
     }))
     .sort((left, right) =>
       left.matchDate.localeCompare(right.matchDate)

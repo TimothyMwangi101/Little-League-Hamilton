@@ -13,6 +13,12 @@ const teamCount = 10;
 const userCount = teamCount * 10;
 const matchCount = 16;
 const DAY = 86_400_000;
+const locations = [
+  "Bernie Morelli Recreation Centre",
+  "Eastwood Arena",
+  "Mountain Drive Park",
+  "Scott Park",
+];
 
 const randomInt = (maximum: number) => Math.floor(Math.random() * maximum);
 const randomItem = <T>(items: readonly T[]) => items[randomInt(items.length)];
@@ -101,6 +107,7 @@ db.transaction((transaction) => {
         sport,
         status,
         matchDate: randomDate(completed ? -(1 + randomInt(60)) : 1 + randomInt(60)),
+        location: randomItem(locations),
         challengerScore: completed ? randomInt(6) : null,
         opponentScore: completed ? randomInt(6) : null,
       };
