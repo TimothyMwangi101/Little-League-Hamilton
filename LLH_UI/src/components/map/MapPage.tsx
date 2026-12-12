@@ -1,6 +1,9 @@
 import { useEffect, useState } from "react";
 import { useMapsLibrary, AdvancedMarker, APIProvider, Map, Pin } from "@vis.gl/react-google-maps";
 import Parks from '../../data/Parks.json';
+import client from "../../client";
+import { coordinatesValidator } from "@shared/validators";
+import type { DirectionsResponse } from "@shared/types";
 
 type LatLng = {
     lat: number;
@@ -179,6 +182,9 @@ function ParkMarkers({ onParkSelect }: { onParkSelect: (park: Park) => void }) {
 
 export default function MapPage() {
     const [selectedPark, setSelectedPark] = useState<Park>(Parks[0]);
+    const [directions, setDirections] = useState<DirectionsResponse | null>(null);
+    const [directionsError, setDirectionsError] = useState("");
+    const [isGettingDirections, setIsGettingDirections] = useState(false);
     const apiKey = GOOGLE_MAPS_API_KEY;
     const mapId = GOOGLE_MAPS_MAP_ID;
 
@@ -194,6 +200,97 @@ export default function MapPage() {
                 Missing GOOGLE_MAPS_MAP_ID
             </div>
         );
+    }
+
+    function selectPark(park: Park) {
+        setSelectedPark(park);
+        setDirections(null);
+        setDirectionsError("");
+    }
+
+    async function getDirections() {
+        setDirections(null);
+        setDirectionsError("");
+
+        const destination = coordinatesValidator.safeParse(selectedPark.coordinates);
+        if (!destination.success) {
+            setDirectionsError("The selected park has invalid coordinates.");
+            return;
+        }
+
+        if (!navigator.geolocation) {
+            setDirectionsError("Location services are unavailable in this browser.");
+            return;
+        }
+
+        setIsGettingDirections(true);
+
+        try {
+            const position = await new Promise<GeolocationPosition>((resolve, reject) => {
+                navigator.geolocation.getCurrentPosition(resolve, reject, {
+                    enableHighAccuracy: false,
+                    timeout: 10000,
+                    maximumAge: 300000,
+                });
+            });
+
+            const origin = coordinatesValidator.safeParse({
+                lat: position.coords.latitude,
+                lng: position.coords.longitude,
+            });
+            if (!origin.success) {
+                setDirectionsError("Your current location has invalid coordinates.");
+                return;
+            }
+
+            const response = await client.directions.$post({
+                json: {
+                    origin: origin.data,
+                    destination: destination.data,
+                },
+            });
+            const result = await response.json();
+
+            if (!response.ok || "error" in result) {
+                throw new Error(
+                    "error" in result && typeof result.error === "string"
+                        ? result.error
+                        : "Unable to calculate directions.",
+                );
+            }
+
+            setDirections(result);
+        } catch (error) {
+            if (error instanceof GeolocationPositionError) {
+                if (error.code === error.PERMISSION_DENIED)
+                    setDirectionsError("Location permission was denied. Allow location access and try again.");
+                else if (error.code === error.POSITION_UNAVAILABLE)
+                    setDirectionsError("Your current location is unavailable. Please try again.");
+                else
+                    setDirectionsError("Getting your location timed out. Please try again.");
+            } else {
+                console.error("Unable to calculate directions", error);
+                setDirectionsError("Unable to calculate directions. Please try again.");
+            }
+        } finally {
+            setIsGettingDirections(false);
+        }
+    }
+
+    function formatDuration(seconds: number) {
+        const minutes = Math.max(1, Math.round(seconds / 60));
+        const hours = Math.floor(minutes / 60);
+        const remainingMinutes = minutes % 60;
+
+        if (hours === 0) return `${minutes} min`;
+        return remainingMinutes > 0
+            ? `${hours} hr ${remainingMinutes} min`
+            : `${hours} hr`;
+    }
+
+    function formatDistance(meters: number) {
+        if (meters < 1000) return `${Math.round(meters)} m`;
+        return `${(meters / 1000).toFixed(1)} km`;
     }
 
     return (
@@ -234,13 +331,30 @@ export default function MapPage() {
                         </section>
 
                         <button
-                            className="mt-auto flex w-full items-center justify-center gap-2 border-2 border-text-main bg-primary px-6 py-4 text-lg font-bold uppercase tracking-wider text-white shadow-hard transition-all hover:-translate-y-0.5 hover:shadow-hard active:translate-y-1 active:shadow-none"
+                            className="mt-auto flex w-full items-center justify-center gap-2 border-2 border-text-main bg-primary px-6 py-4 text-lg font-bold uppercase tracking-wider text-white shadow-hard transition-all hover:-translate-y-0.5 hover:shadow-hard active:translate-y-1 active:shadow-none disabled:cursor-not-allowed disabled:opacity-60"
+                            disabled={isGettingDirections}
+                            onClick={() => void getDirections()}
                             type="button">
                             <span aria-hidden="true" className="material-symbols-outlined">
                                 directions
                             </span>
-                            Get Directions
+                            {isGettingDirections ? "Getting Directions..." : "Get Directions"}
                         </button>
+
+                        <div aria-live="polite" className="mt-4">
+                            {directionsError && (
+                                <p className="border-2 border-accent bg-white p-3 text-sm font-bold text-accent" role="alert">
+                                    {directionsError}
+                                </p>
+                            )}
+                            {directions && (
+                                <div className="border-2 border-text-main bg-white p-4">
+                                    <h2 className="mb-2 font-bold uppercase tracking-wide">Route Summary</h2>
+                                    <p><strong>Distance:</strong> {formatDistance(directions.distanceMeters)}</p>
+                                    <p><strong>Duration:</strong> {formatDuration(directions.durationSeconds)}</p>
+                                </div>
+                            )}
+                        </div>
                     </div>
                 </aside>
 
@@ -251,7 +365,7 @@ export default function MapPage() {
                     disableDefaultUI
                     mapId={mapId}
                     colorScheme="FOLLOW_SYSTEM">
-                    <ParkMarkers onParkSelect={setSelectedPark} />
+                    <ParkMarkers onParkSelect={selectPark} />
                 </Map>
 
             </main>
