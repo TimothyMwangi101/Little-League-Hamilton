@@ -33,7 +33,7 @@ import type {
 } from "../../LLH_Shared/types.ts";
 
 const teamsPageSize = 6;
-const dashboardPageSize = 6;
+const dashboardPageSize = 10;
 type TeamSearchParams = z.infer<typeof teamSearchValidator>;
 
 async function searchTeams({

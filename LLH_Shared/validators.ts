@@ -64,7 +64,7 @@ export const teamSearchValidator = z.object({
 export const leaderboardQueryValidator = z.strictObject({
   search: z.string().trim().max(50).optional(),
   page: z.coerce.number().int().positive().default(1),
-  pageSize: z.coerce.number().int().positive().max(100).default(6),
+  pageSize: z.coerce.number().int().positive().max(100).default(10),
   sortBy: z.enum(leaderboardSortFields).default("goals"),
   sortDirection: z.enum(sortDirections).default("desc"),
 });
