@@ -5,3 +5,6 @@ node_modules/
 dist/
 .vscode/
 plan.md
+COMP 10202 - Capstone Course Introduction.pptx
+.venv
+*.py

@@ -43,6 +43,7 @@ export type TeamWithMembership = {
 };
 export type CreateTeam = z.infer<typeof createTeamValidator>;
 export type ScheduleMatch = z.infer<typeof scheduleMatchValidator>;
+export type ScheduleMatchInput = z.input<typeof scheduleMatchValidator>;
 export type LeaderboardQuery = z.infer<typeof leaderboardQueryValidator>;
 export type DirectionsRequest = z.infer<typeof directionsRequestValidator>;
 export type MatchResultSubmission = z.infer<typeof matchResultSubmissionValidator>;

@@ -2,7 +2,10 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useEffect, useRef } from 'react'
 import { useForm } from 'react-hook-form'
 import { scheduleMatchValidator } from '@shared/validators'
-import type { ScheduleMatch as ScheduleMatchValues } from '@shared/types'
+import type {
+  ScheduleMatch as ScheduleMatchValues,
+  ScheduleMatchInput,
+} from '@shared/types'
 import client from '../../client'
 
 type ScheduleMatchDialogProps = {
@@ -25,9 +28,9 @@ export default function ScheduleMatch({
     handleSubmit,
     register,
     setError,
-  } = useForm<ScheduleMatchValues>({
+  } = useForm<ScheduleMatchInput, unknown, ScheduleMatchValues>({
     resolver: zodResolver(scheduleMatchValidator),
-    defaultValues: { opponentTeamName: '', location: '', matchDate: '' },
+    defaultValues: { opponentTeamName: '', location: undefined, matchDate: '' },
   })
 
   useEffect(() => {
@@ -121,7 +124,7 @@ export default function ScheduleMatch({
         </label>
 
         <label className="flex flex-col gap-2 font-bold" htmlFor="match-location">
-          Location
+          Location <span className="font-normal text-muted">(optional)</span>
           <input
             aria-describedby={errors.location ? 'match-location-error' : undefined}
             aria-invalid={Boolean(errors.location)}

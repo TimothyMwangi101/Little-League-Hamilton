@@ -101,7 +101,8 @@ export const createMatchValidator = z.object({
 
 export const scheduleMatchValidator = z.strictObject({
   opponentTeamName: z.string().trim().min(1).max(50),
-  location: z.string().trim().min(1).max(100),
+  location: z.string().trim().max(100).optional()
+    .transform((location) => location || undefined),
   matchDate: z.iso.datetime({ offset: true, local: true }).pipe(z.coerce.date())
     .refine((date) => date > new Date(), {
       message: "Match date must be in the future",
