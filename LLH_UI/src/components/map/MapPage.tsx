@@ -293,6 +293,9 @@ export default function MapPage() {
         return `${(meters / 1000).toFixed(1)} km`;
     }
 
+    void getDirections;
+    void isGettingDirections;
+
     return (
         <APIProvider apiKey={apiKey}>
             <main className="mx-auto flex min-h-0 w-full flex-1 flex-col overflow-y-auto bg-off-white md:flex-row md:overflow-hidden">
