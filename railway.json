@@ -4,7 +4,7 @@
     "buildCommand": "npm run build"
   },
   "deploy": {
-    "startCommand": "cd ./LLH_Server && npx drizzle-kit push && cd .. && npm run start",
+    "startCommand": "npm run start",
     "healthcheckPath": "/api",
     "restartPolicyType": "ON_FAILURE"
   }
