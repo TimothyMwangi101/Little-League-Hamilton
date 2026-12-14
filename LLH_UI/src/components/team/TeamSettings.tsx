@@ -31,7 +31,7 @@ export default function TeamSettings({ teamId, onClose, onPromoted }: TeamSettin
   async function promotePlayer({ email }: PromotePlayerFormValues) {
     clearErrors()
     try {
-      const lookupResponse = await client.user.$query({ json: { email: email.trim() } })
+      const lookupResponse = await client.user.$query({ json: { email } })
       const lookupResult = await lookupResponse.json()
 
       if (!lookupResponse.ok || 'error' in lookupResult) {

@@ -7,8 +7,8 @@ import { sValidator } from "@hono/standard-validator";
 import { userQuery } from "../../../LLH_Shared/validators.ts";
 
 const app = new Hono()
-  .get("/", sValidator("query", userQuery), async (ctx) => {
-    const { id, email } = ctx.req.valid("query");
+  .query("/", sValidator("json", userQuery), async (ctx) => {
+    const { id, email } = ctx.req.valid("json");
 
     if (!id && !email)
       return ctx.json({ error: "Need either email or id to query" }, StatusCodes.BAD_REQUEST);
