@@ -288,9 +288,9 @@ const app = new Hono()
   .get("/", (ctx) => {
     return ctx.json({ data: "Hello Hono!" }, StatusCodes.OK);
   })
-  .get(
+  .query(
     "/teams",
-    sValidator("query", teamSearchValidator, (result, ctx) => {
+    sValidator("json", teamSearchValidator, (result, ctx) => {
       if (!result.success) {
         console.error(result.error);
         return ctx.json(
@@ -300,14 +300,14 @@ const app = new Hono()
       }
     }),
     async (ctx) => {
-      const params = ctx.req.valid("query");
+      const params = ctx.req.valid("json");
       const result = await searchTeams(params);
       return ctx.json(result, StatusCodes.OK);
     },
   )
-  .get(
+  .query(
     "/dashboard",
-    sValidator("query", dashboardQueryValidator, (result, ctx) => {
+    sValidator("json", dashboardQueryValidator, (result, ctx) => {
       if (!result.success) {
         return ctx.json(
           { error: "Invalid dashboard parameters" },
@@ -316,14 +316,14 @@ const app = new Hono()
       }
     }),
     async (ctx) => {
-      const { page } = ctx.req.valid("query");
+      const { page } = ctx.req.valid("json");
       const result = await getDashboard(page);
       return ctx.json(result, StatusCodes.OK);
     },
   )
-  .get(
+  .query(
     "/leaderboard",
-    sValidator("query", leaderboardQueryValidator, (result, ctx) => {
+    sValidator("json", leaderboardQueryValidator, (result, ctx) => {
       if (!result.success) {
         return ctx.json(
           { error: "Invalid leaderboard parameters" },
@@ -332,7 +332,7 @@ const app = new Hono()
       }
     }),
     async (ctx) => {
-      const params = ctx.req.valid("query");
+      const params = ctx.req.valid("json");
       const result = await getLeaderboard(params);
       return ctx.json(result, StatusCodes.OK);
     },

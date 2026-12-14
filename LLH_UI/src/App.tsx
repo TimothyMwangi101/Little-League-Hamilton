@@ -7,11 +7,11 @@ import { leaderboardQueryValidator } from "@shared/validators";
 import type { LeaderboardQuery } from "@shared/types";
 
 type DashboardResponse = InferResponseType<
-  typeof client.dashboard.$get,
+  typeof client.dashboard.$query,
   StatusCodes.OK
 >;
 type LeaderboardResponse = InferResponseType<
-  typeof client.leaderboard.$get,
+  typeof client.leaderboard.$query,
   StatusCodes.OK
 >;
 type DashboardData = DashboardResponse["data"];
@@ -96,8 +96,8 @@ function App() {
 
     async function loadDashboard() {
       try {
-        const response = await client.dashboard.$get({
-          query: { page: String(page) },
+        const response = await client.dashboard.$query({
+          json: { page: String(page) },
         });
         const result = await response.json();
         if (!response.ok || "error" in result)
@@ -116,8 +116,8 @@ function App() {
 
     async function loadLeaderboard() {
       try {
-        const response = await client.leaderboard.$get({
-          query: {
+        const response = await client.leaderboard.$query({
+          json: {
             page: String(page),
             pageSize: String(pageSize),
             sortBy,

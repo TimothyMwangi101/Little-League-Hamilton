@@ -8,7 +8,7 @@ import type z from "zod";
 import { useNavigate } from "react-router";
 
 type TeamsResponse = InferResponseType<
-  typeof client.teams.$get,
+  typeof client.teams.$query,
   StatusCodes.OK
 >;
 type TeamData = TeamsResponse["data"];
@@ -91,8 +91,8 @@ export default function SearchPage() {
       setLoadError("");
 
       try {
-        const response = await client.teams.$get({
-          query: {
+        const response = await client.teams.$query({
+          json: {
             page: String(page),
             ...(search.trim() ? { search: search.trim() } : {}),
             ...(selectedSports.length ? { sports: selectedSports.join(",") } : {}),
