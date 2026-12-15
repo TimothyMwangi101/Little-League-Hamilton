@@ -123,7 +123,7 @@ export default function ScheduleMatch({
           )}
         </label>
 
-        <label className="flex flex-col gap-2 font-bold" htmlFor="match-location">
+        {/* <label className="flex flex-col gap-2 font-bold" htmlFor="match-location">
           Location <span className="font-normal text-muted">(optional)</span>
           <input
             aria-describedby={errors.location ? 'match-location-error' : undefined}
@@ -139,7 +139,7 @@ export default function ScheduleMatch({
               {errors.location.message}
             </span>
           )}
-        </label>
+        </label> */}
 
         <label className="flex flex-col gap-2 font-bold" htmlFor="match-date">
           Match date and time
