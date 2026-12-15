@@ -1,9 +1,9 @@
 {
-    "name": "@llh",
+    "name": "llh",
     "workspaces": [
-        "LLH_Server",
-        "LLH_UI",
-        "LLH_Shared"
+        "server",
+        "ui",
+        "shared"            
     ],
     "type": "module",
     "engines": {

@@ -11,8 +11,8 @@ Park and sports-field data is provided under the [City of Hamilton Open Data Lic
 | Directory | Description |
 | --- | --- |
 | `docs/` | Project requirements, ERD diagrams, and UI mockups. |
-| `LLH_Server/` | Node.js API and database workspace. See the [server README](./LLH_Server/README.md) for setup and details. |
-| `LLH_UI/` | React web client workspace. See the [UI README](./LLH_UI/README.md) for setup and details. |
+| `shared/` | Node.js API and database workspace. See the [server README](./shared/README.md) for setup and details. |
+| `ui/` | React web client workspace. See the [UI README](./ui/README.md) for setup and details. |
 | `Raw Park Data/` | Source park geodata and a script for filtering it. |
 
 The UI and server are managed as npm workspaces from the repository root.
@@ -30,7 +30,7 @@ Install dependencies from the repository root:
 npm install
 ```
 
-Configure the environment variables described in the [server README](./LLH_Server/README.md) and [UI README](./LLH_UI/README.md), then start the server and UI in separate terminals:
+Configure the environment variables described in the [server README](./shared/README.md) and [UI README](./ui/README.md), then start the server and UI in separate terminals:
 
 ```sh
 npm run dev:server
@@ -49,4 +49,4 @@ Other root commands:
 
 The [Railway configuration](./railway.json) builds with `npm run build`, starts with `npm run start`, checks `/api` for health, and restarts the service on failure.
 
-**Startup note:** `npm run start` is not currently defined in the root `package.json`; the start script is defined in `LLH_Server` which railway runs automatically.
+**Startup note:** `npm run start` is not currently defined in the root `package.json`; the start script is defined in `shared` which railway runs automatically.
