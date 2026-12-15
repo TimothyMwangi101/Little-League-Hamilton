@@ -96,7 +96,7 @@ export default function ScheduleMatch({
 
       <form className="flex flex-col gap-5 p-5 sm:p-8" noValidate onSubmit={handleSubmit(scheduleMatch)}>
         <p className="text-sm text-muted">
-          Schedule a match for <strong className="text-text-main">{teamName}</strong>. The opposing captain and co-captain will be emailed to accept or reject it.
+          Schedule a match for <strong className="text-text-main">{teamName}</strong>. The opposing captain and co-captain will be notified on their portal to accept or reject it.
         </p>
 
         {errors.root?.serverError && (
